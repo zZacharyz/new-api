@@ -1,0 +1,11 @@
+{
+  "url": "http://127.0.0.1:34981/users",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "theme": "light",
+  "audit": {
+    "consoleErrors": [],
+    "exceptions": [],
+    "loadingFailed": [],
+    "badResponses": []
+  }
+}

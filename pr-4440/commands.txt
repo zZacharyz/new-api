@@ -1,0 +1,63 @@
+Verification commands for QuantumNous/new-api issue #4440
+Worktree: ~/new-api
+Branch: fix/4440-token-allow-ips-text
+Temporary work directory: /tmp/newapi-4440-verify
+Evidence directory: pr-assets/pr-4440
+
+Build branch and latest release binaries
+  cd ~/new-api
+  GOWORK=off /opt/homebrew/opt/go@1.26/bin/go build -o /tmp/newapi-4440-verify/new-api-fix .
+  mkdir -p /tmp/newapi-4440-verify/legacy-src
+  git archive v1.0.0-rc.53 | tar -x -C /tmp/newapi-4440-verify/legacy-src
+  mkdir -p /tmp/newapi-4440-verify/legacy-src/web/dist
+  touch /tmp/newapi-4440-verify/legacy-src/web/dist/index.html
+  cd /tmp/newapi-4440-verify/legacy-src
+  GOWORK=off /opt/homebrew/opt/go@1.26/bin/go build -o /tmp/newapi-4440-verify/new-api-legacy .
+
+Isolated database containers
+  docker run -d --name newapi-4440-mysql -e MYSQL_ROOT_PASSWORD=<test-password> -e MYSQL_DATABASE=newapi -p 127.0.0.1:33061:3306 -v /tmp/newapi-4440-verify/mysql-data:/var/lib/mysql mysql:8.0
+  docker run -d --name newapi-4440-postgres -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=postgres -e POSTGRES_DB=newapi -p 127.0.0.1:54321:5432 -v /tmp/newapi-4440-verify/postgres-data:/var/lib/postgresql/data postgres:16
+  MySQL version query: SELECT VERSION(); -> 8.0.46
+  PostgreSQL version query: SHOW server_version; -> 16.16 (Debian 16.16-1.pgdg13+1)
+  SQLite CLI: sqlite3 --version -> 3.51.0
+
+DB and API matrix verification
+  cd /tmp/newapi-4440-verify/app-run
+  python3 /tmp/newapi-4440-verify/verify_db.py sqlite-fresh
+  python3 /tmp/newapi-4440-verify/verify_db.py sqlite-upgrade
+  python3 /tmp/newapi-4440-verify/verify_db.py mysql-fresh
+  python3 /tmp/newapi-4440-verify/verify_db.py mysql-upgrade
+  python3 /tmp/newapi-4440-verify/verify_db.py postgres-fresh
+  python3 /tmp/newapi-4440-verify/verify_db.py postgres-upgrade
+
+  Each scenario runs the selected server from a temporary working directory without a .env file.
+  Fresh scenarios start the fixed binary twice and check the schema after each start.
+  Upgrade scenarios run the v1.0.0-rc.53 binary first, inspect the legacy allow_ips column, seed three legacy token rows, add a custom index (and SQLite trigger), then start the fixed binary twice.
+  The second fixed startup stays running while the script exercises POST /api/setup, POST /api/user/login, POST/PUT /api/token/, GET /api/token/, POST /api/token/:id/key, and GET /v1/models over IPv4 and IPv6.
+
+Backend checks
+  cd ~/new-api
+  GOWORK=off /opt/homebrew/opt/go@1.26/bin/go vet ./...
+  (cd relaykit && GOWORK=off /opt/homebrew/opt/go@1.26/bin/go vet ./...)
+  (cd tokenkit && GOWORK=off /opt/homebrew/opt/go@1.26/bin/go vet ./...)
+  (cd pluginkit && GOWORK=off /opt/homebrew/opt/go@1.26/bin/go vet ./...)
+  GOWORK=off /opt/homebrew/opt/go@1.26/bin/go build ./...
+  (cd relaykit && GOWORK=off /opt/homebrew/opt/go@1.26/bin/go build ./...)
+  (cd tokenkit && GOWORK=off /opt/homebrew/opt/go@1.26/bin/go build ./...)
+  (cd pluginkit && GOWORK=off /opt/homebrew/opt/go@1.26/bin/go build ./...)
+  TEST_MYSQL_DSN='root:<test-password>@tcp(127.0.0.1:33061)/newapi_4440_gotest?charset=utf8mb4&parseTime=True&loc=Local'
+  TEST_POSTGRES_DSN='postgres://postgres@127.0.0.1:54321/newapi_4440_gotest?sslmode=disable'
+  GOWORK=off /opt/homebrew/opt/go@1.26/bin/go test ./model -run 'TestTokenAllowIpsSQLite|TestMigrateTokenKeyUniqueness|TestMigrationSchemaStability' -count=1 -v
+  GOWORK=off /opt/homebrew/opt/go@1.26/bin/go test ./controller -run 'TestTokenAllowIpsByteLimit|TestGetTokenUsageFollowsTheUserQuotaSwitchAndIPWhitelist|TestTokenMigrationFromChar48ToVarchar128' -count=1 -v
+  GOWORK=off /opt/homebrew/opt/go@1.26/bin/go test ./model ./controller ./middleware -count=1
+
+Frontend checks
+  cd ~/new-api/web
+  bun --version -> 1.4.0
+  bun check -b -> local bun 1.4.0 reports "Script not found \"check\""; the repository declares bun 1.4.4 in CI.
+  ./node_modules/.bin/tsgo -b -> exit 0
+  bun run test -- src/i18n/languages.test.ts src/i18n/__tests__/usage-log-headers.test.ts -> 2 files, 10 tests passed
+  node script parsing all seven locale JSON files -> all parsed and contain the key
+  bun run i18n:sync -> exit 0, no further locale diff
+  ./node_modules/.bin/oxlint -c .oxlintrc.json src/i18n/locales/*.json -> "No files found to lint" because oxlint does not lint JSON.
+  bun run test (full suite) -> attempted, failed unrelated tests and did not finish; stopped after 9 minutes.

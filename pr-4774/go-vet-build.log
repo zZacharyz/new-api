@@ -1,0 +1,16 @@
+=== vet . ===
+vet . exit=0
+=== vet relaykit ===
+vet relaykit exit=0
+=== vet tokenkit ===
+vet tokenkit exit=0
+=== vet pluginkit ===
+vet pluginkit exit=0
+=== build . ===
+build . exit=0
+=== build relaykit ===
+build relaykit exit=0
+=== build tokenkit ===
+build tokenkit exit=0
+=== build pluginkit ===
+build pluginkit exit=0

@@ -1,0 +1,6 @@
+$ bun --version
+1.4.0
+$ bun check -b
+error: Script not found "check"
+exit=1
+tsgo exit=0

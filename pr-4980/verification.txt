@@ -1,0 +1,14 @@
+## go test ./controller -run TestCreateUserGroupAssignment -count=1 -v
+=== RUN   TestCreateUserGroupAssignment
+=== RUN   TestCreateUserGroupAssignment/omitted_group_uses_the_default
+=== RUN   TestCreateUserGroupAssignment/empty_group_uses_the_default
+=== RUN   TestCreateUserGroupAssignment/configured_group_is_stored
+=== RUN   TestCreateUserGroupAssignment/admin_assigns_a_group_that_users_cannot_select
+=== RUN   TestCreateUserGroupAssignment/unknown_group_is_rejected
+--- PASS: TestCreateUserGroupAssignment (0.59s)
+PASS
+ok  	github.com/QuantumNous/new-api/controller	3.426s
+
+## go test ./controller ./model -count=1
+ok  	github.com/QuantumNous/new-api/controller	37.784s
+ok  	github.com/QuantumNous/new-api/model	6.859s

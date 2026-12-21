@@ -1,0 +1,25 @@
+$ docker exec newapi-4440-mysql sh -c ... SELECT VERSION();
+8.0.46
+
+$ docker exec newapi-4440-postgres psql -U postgres -d newapi -tAc "SHOW server_version;"
+16.16 (Debian 16.16-1.pgdg13+1)
+
+$ sqlite3 --version
+3.51.0 2025-06-12 13:14:41 f0ca7bba1c5e232e5d279fad6338121ab55af0c8c68c84cdfb18ba5114dcaapl (64-bit)
+
+$ /opt/homebrew/opt/go@1.26/bin/go version
+go version go1.26.7 darwin/arm64
+
+$ bun --version
+1.4.0
+
+$ node --version
+v24.10.0
+
+$ docker images mysql:8.0 postgres:16
+postgres:16 ecbbbb045309 693MB
+mysql:8.0 7dcddc01f13b 1.09GB
+
+$ docker ps --filter name=newapi-4440 --format "{{.Names}} {{.Ports}}"
+newapi-4440-postgres 127.0.0.1:54321->5432/tcp
+newapi-4440-mysql 127.0.0.1:33061->3306/tcp

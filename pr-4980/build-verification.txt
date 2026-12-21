@@ -1,0 +1,12 @@
+## GOWORK=off go vet ./...
+exit=0
+
+## GOWORK=off go build ./...
+exit=0
+
+## cd web && bun run build
+dist/static/js/async/74854.992d2240d9.js                               6827.3 kB    2750.5 kB
+
+                                                              Total:   67157.7 kB   20618.9 kB
+
+exit=0

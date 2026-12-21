@@ -1,0 +1,101 @@
+
+===== mysql upgrade =====
+[mysql upgrade legacy] allow_ips column: {'type': 'varchar(191)', 'default': '""'}
+[mysql upgrade legacy] token indexes: idx_tokens_deleted_at, idx_tokens_key(unique), idx_tokens_name, idx_tokens_user_id, PRIMARY(unique)
+  PASS: legacy schema created allow_ips as varchar(191)
+[mysql upgrade] seeded 3 legacy token rows
+[mysql upgrade] created custom index
+[mysql upgrade after first fix startup] allow_ips column: {'type': 'text', 'default': '<NULL>'}
+[mysql upgrade after first fix startup] token indexes: idx_tokens_deleted_at, idx_tokens_key(unique), idx_tokens_name, idx_tokens_user_id, PRIMARY(unique), tokens_legacy_custom_idx
+  PASS: first fixed startup exposes allow_ips as text
+[mysql upgrade after second fix startup] allow_ips column: {'type': 'text', 'default': '<NULL>'}
+[mysql upgrade after second fix startup] token indexes: idx_tokens_deleted_at, idx_tokens_key(unique), idx_tokens_name, idx_tokens_user_id, PRIMARY(unique), tokens_legacy_custom_idx
+  PASS: second fixed startup leaves allow_ips schema unchanged
+  PASS: second fixed startup leaves token indexes unchanged
+  PASS: legacy empty allow_ips value preserved
+  PASS: legacy NULL allow_ips value preserved
+  PASS: legacy 191-character allow_ips value preserved
+  PASS: custom index survives migration
+  PASS: unique token key index survives migration
+  PASS: deleted_at index survives migration
+  PASS: GET /api/setup responds
+  PASS: POST /api/setup initializes the instance
+  PASS: POST /api/user/login returns a session
+  PASS: login returns an access token
+  PASS: GET /api/token/ responds
+  PASS: 27+ address whitelist is longer than 191 characters (378 bytes)
+  PASS: create token with 27+ whitelist entries succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: API read returns the 27+ entry whitelist unchanged
+  PASS: database stores the full 27+ entry whitelist
+  PASS: POST /api/token/:id/key returns token key
+  PASS: long whitelist allows a listed IPv4 address
+  PASS: create accepts an allow_ips value of exactly 65535 bytes
+  PASS: GET /api/token/ refresh responds
+  PASS: API read returns all 65535 bytes
+  PASS: database stores all 65535 bytes
+  PASS: multi-byte boundary fixture is 65535 bytes
+  PASS: create accepts a 65535-byte multi-byte allow_ips value
+  PASS: GET /api/token/ refresh responds
+  PASS: API read returns the 65535-byte multi-byte value unchanged
+  PASS: database stores the 65535-byte multi-byte value
+  PASS: GET /api/token/ refresh responds
+  PASS: create rejects 65536 single-byte characters
+  PASS: rejection returns the translation key
+  PASS: rejection returns the expected message
+  PASS: create rejects 65538 multi-byte bytes
+  PASS: multi-byte rejection returns the translation key
+  PASS: GET /api/token/ refresh responds
+  PASS: rejected creates do not insert rows
+  PASS: update rejects an allow_ips value above 65535 bytes
+  PASS: update rejection returns the translation key
+  PASS: GET /api/token/ refresh responds
+  PASS: rejected update keeps the stored whitelist unchanged
+  PASS: create status-only fixture token succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: status-only update ignores an oversized allow_ips field
+  PASS: GET /api/token/ refresh responds
+  PASS: status-only update changes token status
+  PASS: status-only update keeps the stored whitelist
+  PASS: create token for exact IPv4 whitelist succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: POST /api/token/:id/key returns token key
+  PASS: exact IPv4 whitelist over IPv4 returns 200
+  PASS: exact IPv4 whitelist over IPv6 returns 403
+  PASS: create token for IPv4 CIDR whitelist succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: POST /api/token/:id/key returns token key
+  PASS: IPv4 CIDR whitelist over IPv4 returns 200
+  PASS: IPv4 CIDR whitelist over IPv6 returns 403
+  PASS: create token for unmatched IPv4 CIDR whitelist succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: POST /api/token/:id/key returns token key
+  PASS: unmatched IPv4 CIDR whitelist over IPv4 returns 403
+  PASS: unmatched IPv4 CIDR whitelist over IPv6 returns 403
+  PASS: create token for exact IPv6 whitelist succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: POST /api/token/:id/key returns token key
+  PASS: exact IPv6 whitelist over IPv4 returns 403
+  PASS: exact IPv6 whitelist over IPv6 returns 200
+  PASS: create token for IPv6 CIDR whitelist succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: POST /api/token/:id/key returns token key
+  PASS: IPv6 CIDR whitelist over IPv4 returns 403
+  PASS: IPv6 CIDR whitelist over IPv6 returns 200
+  PASS: long whitelist rejects an unlisted IPv6 address
+  PASS: update replaces allow_ips with a disjoint CIDR
+  PASS: updated whitelist immediately rejects the old address
+  PASS: update restores a matching CIDR
+  PASS: updated whitelist immediately allows the new CIDR
+  PASS: create token with empty allow_ips succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: POST /api/token/:id/key returns token key
+  PASS: empty allow_ips leaves access unrestricted
+  PASS: create token with omitted allow_ips succeeds
+  PASS: GET /api/token/ refresh responds
+  PASS: omitted allow_ips is stored as NULL
+  PASS: POST /api/token/:id/key returns token key
+  PASS: NULL allow_ips leaves access unrestricted
+[mysql upgrade] API verification complete
+
+ALL SELECTED SCENARIOS PASSED: mysql-upgrade

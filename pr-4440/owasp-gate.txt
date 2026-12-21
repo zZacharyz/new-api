@@ -1,0 +1,41 @@
+OWASP security gate for issue #4440 (token IP allowlist storage and validation)
+
+Sources read on 2026-12-21
+- OWASP Application Security Verification Standard (ASVS) 5.0.0, CSV from https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv
+- OWASP Cheat Sheet Series: Authentication Cheat Sheet, https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+- OWASP Cheat Sheet Series: Session Management Cheat Sheet, https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+
+Relevant ASVS 5.0.0 requirements
+- V2.2.1 (Input Validation): input is validated against logical limits. The controller rejects an allow_ips value above 65535 bytes on create and full update.
+- V2.2.2 (Input Validation): validation runs in the trusted service layer. AddToken and UpdateToken enforce the byte limit on the server.
+- V2.3.2 (Business Logic Security): business logic limits match the documented storage capacity. The limit matches the MySQL TEXT byte capacity.
+- V8.2.4 (General Authorization Design): context-based controls apply when a session starts and during the session. TokenAuth and TokenAuthReadOnly check allow_ips on every request, including requests after an update.
+- V8.3.1 (Operation Level Authorization): authorization runs in a trusted service layer. IP matching stays in middleware, not in the client.
+- V8.3.2 (Operation Level Authorization): changes that affect authorization apply immediately. Updating allow_ips invalidates the token cache and the next request uses the stored value; regression tests cover allow to deny and deny to allow changes.
+- V15.3.4 (Defensive Coding): proxy and middleware components use trusted client IP data. This change does not alter client IP resolution or TRUSTED_PROXIES handling.
+- V14.2.1 (General Data Protection) and V16.2.5 (General Logging): sensitive values do not go into URLs or logs. allow_ips stays in the JSON body and is not added to logs. Existing audit entries record only the changed field name.
+
+Authentication Cheat Sheet controls checked
+- Maximum input length protects against denial of service from very long inputs. The added 65535-byte server limit bounds the stored whitelist.
+- Do not silently truncate. The server rejects values above 65535 bytes instead of truncating them.
+- IP address is a risk signal, not a substitute for authentication. Token authentication still runs before the IP allowlist check.
+
+Session Management Cheat Sheet controls checked
+- Token handling and revocation behavior are unchanged. The change keeps token key storage, expiry, status, and cache invalidation behavior unchanged.
+- Session tokens retain their existing handling. This change does not touch session cookies, logout, or token generation.
+
+Validated by this change
+- Server-side byte limit on create and non-status-only update.
+- Rejected create writes no row. Rejected update keeps the stored value.
+- Status-only update keeps its existing path and leaves allow_ips unchanged.
+- nil and empty allow_ips keep the existing unrestricted behavior.
+- IPv4, IPv6, IPv4 CIDR, and IPv6 CIDR matching returns the same allow or deny result.
+- Updating allow_ips takes effect on the next request through cache invalidation.
+- 65535-byte single-byte and multi-byte values store and read back exactly on SQLite, MySQL, and PostgreSQL.
+- Legacy allow_ips values and token key uniqueness survive migration on SQLite, MySQL, and PostgreSQL.
+
+Unresolved gaps and limits
+- This review does not claim ASVS certification or full compliance.
+- Client IP determination depends on the deployment TRUSTED_PROXIES configuration. That existing setting is outside this change.
+- IP allowlisting remains one control and does not replace token secrecy, TLS, or token revocation.
+- No production credentials were used for the isolated verification. The MySQL and PostgreSQL test instances bound to loopback on temporary ports.

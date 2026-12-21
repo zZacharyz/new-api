@@ -1,0 +1,14 @@
+# Isolated local instance: http://127.0.0.1:34980 (temporary SQLite database: /tmp/new-api-4980-run/new-api.db)
+
+$ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -X POST http://127.0.0.1:34980/api/user/ --data
+  {"username":"groupvip2","password":"$TEST_PASSWORD","display_name":"Group Test","role":1,"group":"vip"}
+{"message":"","success":true}
+
+$ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -X POST http://127.0.0.1:34980/api/user/ --data
+  {"username":"groupbad2","password":"$TEST_PASSWORD","display_name":"Group Test","role":1,"group":"nonexistent"}
+{"message":"Group does not exist","message_key":"Group does not exist","success":false}
+
+$ curl -s -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:34980/api/user/?page=1&page_size=20" | python3 -c
+  "...print usernames and groups for the two test users..."
+success: True
+[('groupvip2', 'vip'), ('admin', 'default')]

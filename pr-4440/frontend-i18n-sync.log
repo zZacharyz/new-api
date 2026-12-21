@@ -1,0 +1,3 @@
+$ bun run i18n:sync
+$ node scripts/sync-i18n.mjs
+i18n sync done. Report: ~/new-api/web/src/i18n/locales/_reports/_sync-report.json

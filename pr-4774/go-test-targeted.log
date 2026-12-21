@@ -1,0 +1,5 @@
+ok  	github.com/QuantumNous/new-api/controller	36.553s
+ok  	github.com/QuantumNous/new-api/model	8.210s
+ok  	github.com/QuantumNous/new-api/service	17.620s
+ok  	github.com/QuantumNous/new-api/service/authz	3.253s
+?   	github.com/QuantumNous/new-api/service/passkey	[no test files]

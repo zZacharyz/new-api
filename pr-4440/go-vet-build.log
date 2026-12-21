@@ -1,0 +1,18 @@
+$ go vet ./...
+
+$ (cd relaykit && go vet ./...)
+go: downloading golang.org/x/text v0.41.0
+
+$ (cd tokenkit && go vet ./...)
+go: downloading github.com/davecgh/go-spew v1.1.1
+go: downloading github.com/pmezard/go-difflib v1.0.0
+
+$ (cd pluginkit && go vet ./...)
+
+$ go build ./...
+
+$ (cd relaykit && go build ./...)
+
+$ (cd tokenkit && go build ./...)
+
+$ (cd pluginkit && go build ./...)
