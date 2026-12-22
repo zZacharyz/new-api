@@ -1,16 +1,21 @@
+## Commit
+
+02a22048eb4d72a31f866b0993706cc204a27089 (PR #8719 head)
+
 ## bunx vitest run src/features/users
 
+```
  RUN  v4.1.10 ~/new-api/web
 
-
  Test Files  7 passed (7)
-      Tests  31 passed (31)
-   Start at  17:48:24
-   Duration  6.05s (transform 3.96s, setup 1.69s, import 17.73s, tests 4.43s, environment 4.26s)
-
+      Tests  37 passed (37)
+```
 
 ## ./node_modules/@typescript/native-preview/bin/tsgo -b
 exit=0
 
-## bunx oxlint -c .oxlintrc.json src/features/users/components/users-mutate-drawer.tsx src/features/users/lib/user-form.ts src/features/users/types.ts src/features/users/components/__tests__/create-user-group.test.tsx
+## bunx oxlint -c .oxlintrc.json src/features/users/components/users-mutate-drawer.tsx src/features/users/components/__tests__/create-user-group.test.tsx
 exit=0
+
+## ./node_modules/.bin/oxfmt -c .oxfmtrc.json --check src/features/users/components/users-mutate-drawer.tsx src/features/users/components/__tests__/create-user-group.test.tsx
+All matched files use the correct format.
