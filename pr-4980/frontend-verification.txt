@@ -1,6 +1,6 @@
 ## Commit
 
-02a22048eb4d72a31f866b0993706cc204a27089 (PR #8719 head)
+8bbae03e096951d44ae98577213d68878186bc0c (PR #8719 head)
 
 ## bunx vitest run src/features/users
 
@@ -8,7 +8,14 @@
  RUN  v4.1.10 ~/new-api/web
 
  Test Files  7 passed (7)
-      Tests  37 passed (37)
+      Tests  39 passed (39)
+```
+
+## bunx vitest run src/features/users/components/__tests__/create-user-group.test.tsx
+
+```
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
 ```
 
 ## ./node_modules/@typescript/native-preview/bin/tsgo -b
