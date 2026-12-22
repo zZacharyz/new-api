@@ -1,14 +1,94 @@
-## go test ./controller -run TestCreateUserGroupAssignment -count=1 -v
+## Commit
+
+02a22048eb4d72a31f866b0993706cc204a27089 (PR #8719 head)
+
+## Updated regression: TestCreateUserGroupAssignment
+
+The test configures `"   ": 6` in GroupRatio and covers:
+- configured_group_with_surrounding_spaces_keeps_its_exact_name
+- padded_group_is_rejected_instead_of_normalized
+- whitespace-only_group_uses_the_default_even_when_configured
+- unknown_group_is_rejected
+
+### SQLite 3.50.4 (default in-process test database)
+
+```
+$ TEST_SECURITY_DIALECT=sqlite GOWORK=off go test ./controller -run TestCreateUserGroupAssignment -count=1 -v
 === RUN   TestCreateUserGroupAssignment
 === RUN   TestCreateUserGroupAssignment/omitted_group_uses_the_default
+    admin_user_verification_test.go:268: database: sqlite 3.50.4
 === RUN   TestCreateUserGroupAssignment/empty_group_uses_the_default
+    admin_user_verification_test.go:268: database: sqlite 3.50.4
 === RUN   TestCreateUserGroupAssignment/configured_group_is_stored
+    admin_user_verification_test.go:268: database: sqlite 3.50.4
 === RUN   TestCreateUserGroupAssignment/admin_assigns_a_group_that_users_cannot_select
+    admin_user_verification_test.go:268: database: sqlite 3.50.4
+=== RUN   TestCreateUserGroupAssignment/configured_group_with_surrounding_spaces_keeps_its_exact_name
+    admin_user_verification_test.go:268: database: sqlite 3.50.4
+=== RUN   TestCreateUserGroupAssignment/padded_group_is_rejected_instead_of_normalized
+    admin_user_verification_test.go:268: database: sqlite 3.50.4
+=== RUN   TestCreateUserGroupAssignment/whitespace-only_group_uses_the_default_even_when_configured
+    admin_user_verification_test.go:268: database: sqlite 3.50.4
 === RUN   TestCreateUserGroupAssignment/unknown_group_is_rejected
---- PASS: TestCreateUserGroupAssignment (0.59s)
+    admin_user_verification_test.go:268: database: sqlite 3.50.4
+--- PASS: TestCreateUserGroupAssignment (0.88s)
 PASS
-ok  	github.com/QuantumNous/new-api/controller	3.426s
+ok  	github.com/QuantumNous/new-api/controller	1.582s
+```
 
-## go test ./controller ./model -count=1
-ok  	github.com/QuantumNous/new-api/controller	37.784s
-ok  	github.com/QuantumNous/new-api/model	6.859s
+### MySQL 8.0.46 (temporary local Docker container `mysql:8.0` on 127.0.0.1)
+
+```
+$ TEST_SECURITY_DIALECT=mysql TEST_MYSQL_DSN='root:***@tcp(127.0.0.1:<port>)/newapi_test?charset=utf8mb4&parseTime=True&loc=Local' GOWORK=off go test ./controller -run TestCreateUserGroupAssignment -count=1 -v
+=== RUN   TestCreateUserGroupAssignment/omitted_group_uses_the_default
+    admin_user_verification_test.go:268: database: mysql 8.0.46
+=== RUN   TestCreateUserGroupAssignment/empty_group_uses_the_default
+    admin_user_verification_test.go:268: database: mysql 8.0.46
+=== RUN   TestCreateUserGroupAssignment/configured_group_is_stored
+    admin_user_verification_test.go:268: database: mysql 8.0.46
+=== RUN   TestCreateUserGroupAssignment/admin_assigns_a_group_that_users_cannot_select
+    admin_user_verification_test.go:268: database: mysql 8.0.46
+=== RUN   TestCreateUserGroupAssignment/configured_group_with_surrounding_spaces_keeps_its_exact_name
+    admin_user_verification_test.go:268: database: mysql 8.0.46
+=== RUN   TestCreateUserGroupAssignment/padded_group_is_rejected_instead_of_normalized
+    admin_user_verification_test.go:268: database: mysql 8.0.46
+=== RUN   TestCreateUserGroupAssignment/whitespace-only_group_uses_the_default_even_when_configured
+    admin_user_verification_test.go:268: database: mysql 8.0.46
+=== RUN   TestCreateUserGroupAssignment/unknown_group_is_rejected
+    admin_user_verification_test.go:268: database: mysql 8.0.46
+--- PASS: TestCreateUserGroupAssignment (2.51s)
+PASS
+ok  	github.com/QuantumNous/new-api/controller	3.518s
+```
+
+### PostgreSQL 16.16 (temporary local Docker container `postgres:16` on 127.0.0.1)
+
+```
+$ TEST_SECURITY_DIALECT=postgres TEST_POSTGRES_DSN='postgres://postgres:***@127.0.0.1:<port>/newapi_test?sslmode=disable' GOWORK=off go test ./controller -run TestCreateUserGroupAssignment -count=1 -v
+=== RUN   TestCreateUserGroupAssignment/omitted_group_uses_the_default
+    admin_user_verification_test.go:268: database: postgres PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+=== RUN   TestCreateUserGroupAssignment/empty_group_uses_the_default
+    admin_user_verification_test.go:268: database: postgres PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+=== RUN   TestCreateUserGroupAssignment/configured_group_is_stored
+    admin_user_verification_test.go:268: database: postgres PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+=== RUN   TestCreateUserGroupAssignment/admin_assigns_a_group_that_users_cannot_select
+    admin_user_verification_test.go:268: database: postgres PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+=== RUN   TestCreateUserGroupAssignment/configured_group_with_surrounding_spaces_keeps_its_exact_name
+    admin_user_verification_test.go:268: database: postgres PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+=== RUN   TestCreateUserGroupAssignment/padded_group_is_rejected_instead_of_normalized
+    admin_user_verification_test.go:268: database: postgres PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+=== RUN   TestCreateUserGroupAssignment/whitespace-only_group_uses_the_default_even_when_configured
+    admin_user_verification_test.go:268: database: postgres PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+=== RUN   TestCreateUserGroupAssignment/unknown_group_is_rejected
+    admin_user_verification_test.go:268: database: postgres PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+--- PASS: TestCreateUserGroupAssignment (1.91s)
+PASS
+ok  	github.com/QuantumNous/new-api/controller	2.546s
+```
+
+### Full controller suite (SQLite)
+
+```
+$ GOWORK=off go test ./controller -count=1
+ok  	github.com/QuantumNous/new-api/controller	36.374s
+```
